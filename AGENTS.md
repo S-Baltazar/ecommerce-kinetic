@@ -17,5 +17,6 @@ Este documento define el flujo obligatorio para cualquier agente de IA que traba
 
 ## 3. Cobertura Obligatoria (Especialmente Backend)
 - En el backend, cualquier falla puede romper el flujo completo (auth, stock, carrito, órdenes atómicas, pagos, admin). Por eso **toda nueva ruta, regla de negocio o fix debe incluir tests en `backend/tests/`**.
+- **Load Test & Chaos Test (`backend/tests/test_load_and_chaos.py`)**: simular tráfico concurrente real + fallas/condiciones de carrera (oversell de stock, tokens inválidos, IDs inexistentes, payloads maliciosos). El backend debe soportar la carga **con 0 respuestas `5xx`**, sin stock negativo, y midiendo latencia **p50 / p90 / p95 / p99** (`p90 < 1000ms` en CI).
 - En el frontend, las utilidades y lógica crítica deben tener tests en `frontend/src/**/*.test.ts(x)` y compilar sin errores con `npm run build`.
 - No se mergea código sin cobertura ni con tests rotos.

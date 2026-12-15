@@ -85,7 +85,7 @@ Credenciales demo creadas por `seed.py`:
 - **La IA solo puede hacer merge del PR a `main` cuando todos los checks en la nube hayan pasado en verde.** Esto evita que errores rompan `main` y elimina la necesidad de revisión manual constante por parte de un humano.
 
 ### Comandos de prueba
-- **Backend (`pytest`)**:
+- **Backend (`pytest`, incluyendo Load & Chaos Test con medición de `p90`)**:
   ```bash
   cd backend
   pytest -v

@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from fastapi import APIRouter, Body, Depends, HTTPException, status
+from sqlalchemy import update
 from sqlalchemy.orm import Session, joinedload
 
 from app.dependencies import get_current_user, get_db
@@ -41,7 +42,6 @@ def create_order(
             product = (
                 db.query(Product)
                 .filter(Product.id == cart_item.product_id)
-                .with_for_update()
                 .first()
             )
             if product is None or not product.is_active:
@@ -49,7 +49,19 @@ def create_order(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="One or more products in your cart are no longer available",
                 )
-            if product.stock < cart_item.quantity:
+
+            deduct_stmt = (
+                update(Product)
+                .where(
+                    Product.id == cart_item.product_id,
+                    Product.is_active.is_(True),
+                    Product.stock >= cart_item.quantity,
+                )
+                .values(stock=Product.stock - cart_item.quantity)
+            )
+            res = db.execute(deduct_stmt)
+            if res.rowcount != 1:
+                db.refresh(product)
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=(
@@ -60,7 +72,6 @@ def create_order(
 
             unit_price = Decimal(product.price).quantize(Decimal("0.01"))
             total_amount += (unit_price * cart_item.quantity).quantize(Decimal("0.01"))
-            product.stock -= cart_item.quantity
 
             order_items_to_create.append(
                 OrderItem(
