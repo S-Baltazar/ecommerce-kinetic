@@ -8,6 +8,7 @@ import {
   Inbox,
   LogOut,
   MapPin,
+  Menu,
   Package,
   Settings,
   ShieldCheck,
@@ -26,7 +27,12 @@ export function Navbar() {
   const location = useLocation();
   const [showPromo, setShowPromo] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -96,43 +102,45 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1 sm:gap-4">
-            <Link
-              to="/shop"
-              className="rounded-full px-2 py-1.5 text-xs font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black sm:px-3 sm:text-sm"
-            >
-              Inicio
-            </Link>
-
-            <Link
-              to="/products"
-              className="rounded-full px-2 py-1.5 text-xs font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black sm:px-3 sm:text-sm"
-            >
-              Productos
-            </Link>
-
-            <Link
-              to="/arma-tu-pc"
-              className="flex items-center gap-1 rounded-full bg-black px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-black/85 sm:gap-1.5 sm:px-3.5 sm:text-xs"
-            >
-              <Cpu className="h-3.5 w-3.5 text-cyan-300" />
-              <span className="whitespace-nowrap">ARMA TU PC</span>
-            </Link>
-
-            {isAdmin && (
+          <nav className="flex items-center gap-1.5 sm:gap-3">
+            <div className="hidden items-center gap-2 md:flex lg:gap-4">
               <Link
-                to="/admin"
-                className="hidden items-center gap-1.5 rounded-full border border-black/15 bg-[#F0F0F0] px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-black hover:text-white sm:flex"
+                to="/shop"
+                className="rounded-full px-3 py-1.5 text-sm font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black"
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Admin
+                Inicio
               </Link>
-            )}
+
+              <Link
+                to="/products"
+                className="rounded-full px-3 py-1.5 text-sm font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black"
+              >
+                Productos
+              </Link>
+
+              <Link
+                to="/arma-tu-pc"
+                className="flex items-center gap-1.5 rounded-full bg-black px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-black/85"
+              >
+                <Cpu className="h-3.5 w-3.5 text-cyan-300" />
+                <span className="whitespace-nowrap">ARMA TU PC</span>
+              </Link>
+
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="flex items-center gap-1.5 rounded-full border border-black/15 bg-[#F0F0F0] px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-black hover:text-white"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Admin
+                </Link>
+              )}
+            </div>
 
             <Link
               to="/cart"
               aria-label="Carrito"
-              className="relative flex items-center gap-2 rounded-full border border-black/10 bg-[#F0F0F0] px-3.5 py-1.5 text-sm font-medium text-black transition-colors hover:bg-black/10"
+              className="relative flex items-center gap-1.5 rounded-full border border-black/10 bg-[#F0F0F0] px-2.5 py-1.5 text-sm font-medium text-black transition-colors hover:bg-black/10 sm:gap-2 sm:px-3.5"
             >
               <ShoppingBag className="h-4 w-4 text-black" />
               <span className="hidden sm:inline">Carrito</span>
@@ -156,7 +164,7 @@ export function Navbar() {
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] font-bold uppercase text-white">
                     {user.full_name?.charAt(0) || <UserIcon className="h-3 w-3" />}
                   </span>
-                  <span className="max-w-[110px] truncate sm:max-w-[150px]">
+                  <span className="hidden max-w-[110px] truncate sm:inline sm:max-w-[150px]">
                     {user.full_name}
                   </span>
                   <ChevronDown
@@ -292,7 +300,7 @@ export function Navbar() {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2 border-l border-black/10 pl-2 sm:pl-4">
+              <div className="flex items-center gap-1.5 border-l border-black/10 pl-2 sm:gap-2 sm:pl-4">
                 <Link
                   to="/login"
                   state={
@@ -300,7 +308,7 @@ export function Navbar() {
                       ? { from: `${location.pathname}${location.search}` }
                       : undefined
                   }
-                  className="rounded-full px-3 py-1.5 text-sm font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black"
+                  className="rounded-full px-2.5 py-1.5 text-xs font-semibold text-black/80 transition-colors hover:bg-black/5 hover:text-black sm:px-3 sm:text-sm"
                 >
                   Ingresar
                 </Link>
@@ -311,14 +319,67 @@ export function Navbar() {
                       ? { from: `${location.pathname}${location.search}` }
                       : undefined
                   }
-                  className="rounded-full bg-black px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-black/85"
+                  className="hidden rounded-full bg-black px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-black/85 sm:inline-flex"
                 >
                   Registro
                 </Link>
               </div>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label={mobileNavOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={mobileNavOpen}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 bg-[#F0F0F0] text-black transition-colors hover:bg-black/10 md:hidden"
+            >
+              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </nav>
         </div>
+
+        {mobileNavOpen && (
+          <div className="border-t border-black/10 bg-white px-4 py-3 md:hidden">
+            <div className="flex flex-col gap-1.5">
+              <Link
+                to="/shop"
+                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-black/85 hover:bg-black/5"
+              >
+                Inicio
+              </Link>
+              <Link
+                to="/products"
+                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-black/85 hover:bg-black/5"
+              >
+                Productos (Catálogo)
+              </Link>
+              <Link
+                to="/arma-tu-pc"
+                className="flex items-center gap-2 rounded-xl bg-black px-3 py-2.5 text-sm font-bold uppercase tracking-wide text-white"
+              >
+                <Cpu className="h-4 w-4 text-cyan-300" />
+                ARMA TU PC
+              </Link>
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="flex items-center gap-2 rounded-xl border border-black/15 bg-[#F7F7F7] px-3 py-2.5 text-sm font-semibold text-black"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  Panel Admin
+                </Link>
+              )}
+              {!user && (
+                <Link
+                  to="/register"
+                  className="rounded-xl border border-black/15 px-3 py-2.5 text-center text-sm font-semibold text-black hover:bg-black/5"
+                >
+                  Crear cuenta
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </header>
     </div>
   );
