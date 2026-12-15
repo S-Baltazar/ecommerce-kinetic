@@ -75,12 +75,28 @@ Credenciales demo creadas por `seed.py`:
 - **Admin:** `admin@tienda.com` / `Admin1234!`
 - **Productos iniciales:** 10 periféricos y accesorios tech.
 
-## 3. Ejecutar pruebas automatizadas (`pytest`)
+## 3. Pruebas automatizadas y Flujo de Trabajo (PR + CI en la nube)
 
-```bash
-cd backend
-pytest -v
-```
+### Reglas de ramas, PR y Merge
+- **`main`** es la rama principal y estable. Después del push inicial, **todo avance nuevo se commitea en una rama de trabajo** (`feat/...`, `fix/...`, `chore/...`).
+- Al completar un grupo de cambios, **la IA crea un Pull Request hacia `main`** (`gh pr create`).
+- Cada PR dispara automáticamente en la nube (`.github/workflows/ci-tests.yml`) los tests de **Backend (`pytest`)** y **Frontend (`vitest` + `tsc -b` + `vite build`) en paralelo**.
+- **En local solo se ejecutan verificaciones rápidas**; las baterías completas corren en GitHub Actions en la nube.
+- **La IA solo puede hacer merge del PR a `main` cuando todos los checks en la nube hayan pasado en verde.** Esto evita que errores rompan `main` y elimina la necesidad de revisión manual constante por parte de un humano.
+
+### Comandos de prueba
+- **Backend (`pytest`)**:
+  ```bash
+  cd backend
+  pytest -v
+  ```
+- **Frontend (`vitest`)**:
+  ```bash
+  cd frontend
+  npm test
+  ```
+
+Ver también [AGENTS.md](./AGENTS.md) para las reglas operativas de la IA sobre tests, PRs y merges.
 
 ## 4. Arrancar Backend y Frontend
 
