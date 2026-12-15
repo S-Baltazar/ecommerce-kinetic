@@ -89,33 +89,33 @@ export function Navbar() {
       )}
 
       <header className="border-b border-black/10 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="font-display text-2xl font-extrabold uppercase tracking-tight text-black">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+          <Link to="/" className="flex shrink-0 items-center gap-2">
+            <span className="font-display text-xl font-extrabold uppercase tracking-tight text-black sm:text-2xl">
               KINETIC.
             </span>
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-5">
+          <nav className="flex items-center gap-1.5 sm:gap-5">
             <Link
               to="/shop"
-              className="rounded-full px-3 py-1.5 text-sm font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black"
+              className="rounded-full px-2.5 py-1.5 text-xs font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black sm:px-3 sm:text-sm"
             >
               Tienda
             </Link>
 
             <Link
               to="/arma-tu-pc"
-              className="flex items-center gap-1.5 rounded-full bg-black px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-white transition-colors hover:bg-black/85"
+              className="flex items-center gap-1 rounded-full bg-black px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-black/85 sm:gap-1.5 sm:px-3.5 sm:text-xs"
             >
               <Cpu className="h-3.5 w-3.5 text-cyan-300" />
-              ARMA TU PC
+              <span className="whitespace-nowrap">ARMA TU PC</span>
             </Link>
 
             {isAdmin && (
               <Link
                 to="/admin"
-                className="flex items-center gap-1.5 rounded-full border border-black/15 bg-[#F0F0F0] px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-black hover:text-white"
+                className="hidden items-center gap-1.5 rounded-full border border-black/15 bg-[#F0F0F0] px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-black hover:text-white sm:flex"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Admin

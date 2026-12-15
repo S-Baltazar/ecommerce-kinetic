@@ -83,6 +83,7 @@ export function AdminDashboard() {
   const [saving, setSaving] = useState(false);
   const [deletingOrders, setDeletingOrders] = useState(false);
   const [receiptModalOrder, setReceiptModalOrder] = useState<Order | null>(null);
+  const [itemsModalOrder, setItemsModalOrder] = useState<Order | null>(null);
 
   const loadAll = async () => {
     setLoading(true);
@@ -189,7 +190,8 @@ export function AdminDashboard() {
     setError(null);
     try {
       await adminDeleteOrder(orderId);
-      setOrders((prev) => prev.filter((o) => o.id !== orderId));
+      const updatedOrders = await adminFetchOrders();
+      setOrders(updatedOrders);
     } catch (err) {
       setError(extractApiError(err, "No se pudo eliminar la orden"));
     }
@@ -235,12 +237,12 @@ export function AdminDashboard() {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-white text-black">
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
+        <div className="mb-6 flex flex-col gap-4 border-b border-black/10 pb-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-black/50">
               Panel de Administración
             </p>
-            <h1 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight text-black">
+            <h1 className="mt-1 font-display text-2xl font-bold uppercase tracking-tight text-black sm:text-3xl">
               Control de Inventario &amp; Órdenes
             </h1>
           </div>
@@ -249,7 +251,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-black/85"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-black px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-black/85 sm:w-auto"
             >
               <Plus className="h-4 w-4" />
               Nuevo producto
@@ -260,7 +262,7 @@ export function AdminDashboard() {
               type="button"
               disabled={deletingOrders}
               onClick={handleDeleteAllOrders}
-              className="inline-flex items-center gap-2 rounded-full border border-[#FF3333]/30 bg-[#FF3333]/10 px-5 py-2.5 text-xs font-semibold text-[#FF3333] transition-colors hover:bg-[#FF3333] hover:text-white disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#FF3333]/30 bg-[#FF3333]/10 px-5 py-2.5 text-xs font-semibold text-[#FF3333] transition-colors hover:bg-[#FF3333] hover:text-white disabled:opacity-50 sm:w-auto"
             >
               <Trash2 className="h-4 w-4" />
               {deletingOrders ? "Borrando..." : "Borrar todas las órdenes"}
@@ -268,11 +270,11 @@ export function AdminDashboard() {
           )}
         </div>
 
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="mb-6 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           <button
             type="button"
             onClick={() => setTab("products")}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:px-5 ${
               tab === "products"
                 ? "bg-black text-white"
                 : "bg-[#F0F0F0] text-black/70 hover:text-black"
@@ -285,7 +287,7 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setTab("orders")}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:px-5 ${
               tab === "orders"
                 ? "bg-black text-white"
                 : "bg-[#F0F0F0] text-black/70 hover:text-black"
@@ -298,7 +300,7 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setTab("coupons")}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:px-5 ${
               tab === "coupons"
                 ? "bg-black text-white"
                 : "bg-[#F0F0F0] text-black/70 hover:text-black"
@@ -311,7 +313,7 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setTab("settings")}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:px-5 ${
               tab === "settings"
                 ? "bg-black text-white"
                 : "bg-[#F0F0F0] text-black/70 hover:text-black"
@@ -333,80 +335,281 @@ export function AdminDashboard() {
             Cargando registros...
           </div>
         ) : tab === "products" ? (
-          <div className="overflow-x-auto rounded-[20px] border border-black/10 bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-black/10 bg-[#F0EEED]/60 text-[11px] font-semibold uppercase tracking-wider text-black/60">
-                <tr>
-                  <th className="px-5 py-3.5">ID</th>
-                  <th className="px-5 py-3.5">Producto</th>
-                  <th className="px-5 py-3.5">Categoría</th>
-                  <th className="px-5 py-3.5 text-right">Precio</th>
-                  <th className="px-5 py-3.5 text-right">Stock</th>
-                  <th className="px-5 py-3.5">Estado</th>
-                  <th className="px-5 py-3.5 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-black/10">
-                {products.map((product) => (
-                  <tr key={product.id} className="transition-colors hover:bg-[#F0EEED]/30">
-                    <td className="px-5 py-3.5 text-xs text-black/50">
-                      #{product.id}
-                    </td>
-                    <td className="px-5 py-3.5 font-medium text-black">
-                      {product.name}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-black/60">
-                      {product.category}
-                    </td>
-                    <td className="px-5 py-3.5 text-right text-xs font-semibold tabular-nums text-black">
-                      {formatARS(product.price)}
-                    </td>
-                    <td className="px-5 py-3.5 text-right text-xs font-semibold tabular-nums text-black">
-                      {product.stock}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
-                          product.is_active
-                            ? "bg-emerald-500/10 text-emerald-700"
-                            : "bg-[#FF3333]/10 text-[#FF3333]"
-                        }`}
-                      >
-                        {product.is_active ? "Activo" : "Inactivo"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(product)}
-                          className="rounded-full border border-black/15 p-2 text-black/60 transition-colors hover:bg-[#F0F0F0] hover:text-black"
-                          title="Editar"
+          <>
+            <div className="space-y-3 md:hidden">
+              {products.map((product) => (
+                <div
+                  key={product.id}
+                  className="rounded-[20px] border border-black/10 bg-white p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-black/45">
+                          #{product.id}
+                        </span>
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                            product.is_active
+                              ? "bg-emerald-500/10 text-emerald-700"
+                              : "bg-[#FF3333]/10 text-[#FF3333]"
+                          }`}
                         >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleActive(product)}
-                          className="rounded-full border border-black/15 p-2 text-black/60 transition-colors hover:border-[#FF3333]/30 hover:bg-[#FF3333]/10 hover:text-[#FF3333]"
-                          title={product.is_active ? "Desactivar" : "Reactivar"}
-                        >
-                          <Power className="h-3.5 w-3.5" />
-                        </button>
+                          {product.is_active ? "Activo" : "Inactivo"}
+                        </span>
                       </div>
-                    </td>
+                      <h3 className="mt-1 truncate text-sm font-bold text-black">
+                        {product.name}
+                      </h3>
+                      <p className="text-xs text-black/55">{product.category}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(product)}
+                        className="rounded-full border border-black/15 p-2 text-black/60 transition-colors hover:bg-[#F0F0F0] hover:text-black"
+                        title="Editar"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleActive(product)}
+                        className="rounded-full border border-black/15 p-2 text-black/60 transition-colors hover:border-[#FF3333]/30 hover:bg-[#FF3333]/10 hover:text-[#FF3333]"
+                        title={product.is_active ? "Desactivar" : "Reactivar"}
+                      >
+                        <Power className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-black/10 pt-3 text-xs">
+                    <span className="text-black/55">
+                      Stock: <strong className="text-black">{product.stock}</strong>
+                    </span>
+                    <span className="font-bold tabular-nums text-black">
+                      {formatARS(product.price)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto rounded-[20px] border border-black/10 bg-white md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-black/10 bg-[#F0EEED]/60 text-[11px] font-semibold uppercase tracking-wider text-black/60">
+                  <tr>
+                    <th className="px-5 py-3.5">ID</th>
+                    <th className="px-5 py-3.5">Producto</th>
+                    <th className="px-5 py-3.5">Categoría</th>
+                    <th className="px-5 py-3.5 text-right">Precio</th>
+                    <th className="px-5 py-3.5 text-right">Stock</th>
+                    <th className="px-5 py-3.5">Estado</th>
+                    <th className="px-5 py-3.5 text-right">Acciones</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-black/10">
+                  {products.map((product) => (
+                    <tr key={product.id} className="transition-colors hover:bg-[#F0EEED]/30">
+                      <td className="px-5 py-3.5 text-xs text-black/50">
+                        #{product.id}
+                      </td>
+                      <td className="px-5 py-3.5 font-medium text-black">
+                        {product.name}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-black/60">
+                        {product.category}
+                      </td>
+                      <td className="px-5 py-3.5 text-right text-xs font-semibold tabular-nums text-black">
+                        {formatARS(product.price)}
+                      </td>
+                      <td className="px-5 py-3.5 text-right text-xs font-semibold tabular-nums text-black">
+                        {product.stock}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                            product.is_active
+                              ? "bg-emerald-500/10 text-emerald-700"
+                              : "bg-[#FF3333]/10 text-[#FF3333]"
+                          }`}
+                        >
+                          {product.is_active ? "Activo" : "Inactivo"}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(product)}
+                            className="rounded-full border border-black/15 p-2 text-black/60 transition-colors hover:bg-[#F0F0F0] hover:text-black"
+                            title="Editar"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(product)}
+                            className="rounded-full border border-black/15 p-2 text-black/60 transition-colors hover:border-[#FF3333]/30 hover:bg-[#FF3333]/10 hover:text-[#FF3333]"
+                            title={product.is_active ? "Desactivar" : "Reactivar"}
+                          >
+                            <Power className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         ) : tab === "orders" ? (
           orders.length === 0 ? (
             <div className="rounded-[20px] border border-black/10 bg-white p-12 text-center text-sm text-black/50">
               No hay órdenes registradas.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-[20px] border border-black/10 bg-white">
+            <>
+              <div className="space-y-3 md:hidden">
+                {orders.map((order) => {
+                  const waDigits = (order.whatsapp_number || "").replace(/\D/g, "");
+                  const totalUnits = order.items.reduce((sum, i) => sum + i.quantity, 0);
+                  return (
+                    <div
+                      key={order.id}
+                      className="space-y-3 rounded-[20px] border border-black/10 bg-white p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-3">
+                        <div>
+                          <span className="text-sm font-bold text-black">
+                            Orden #{order.id}
+                          </span>
+                          <p className="text-[11px] text-black/50">
+                            {new Date(order.created_at).toLocaleString()}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={order.status}
+                            onChange={(e) =>
+                              handleStatusChange(order.id, e.target.value as OrderStatus)
+                            }
+                            className="rounded-full border border-black/15 bg-white px-2.5 py-1 text-xs font-medium text-black outline-none focus:ring-2 focus:ring-black/20"
+                          >
+                            {ORDER_STATUSES.map((st) => (
+                              <option key={st} value={st}>
+                                {getAdminOrderStatusLabel(st, order.payment_method)}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSingleOrder(order.id)}
+                            title="Eliminar orden"
+                            className="rounded-full border border-black/10 p-1.5 text-black/50 transition-colors hover:border-[#FF3333]/30 hover:bg-[#FF3333]/10 hover:text-[#FF3333]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-black/45">
+                            Cliente
+                          </p>
+                          <p className="font-medium text-black">
+                            {order.user?.full_name || `USR-${order.user_id}`}
+                          </p>
+                          {order.user?.email && (
+                            <p className="truncate text-[11px] text-black/55">
+                              {order.user.email}
+                            </p>
+                          )}
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-black/45">
+                            WhatsApp
+                          </p>
+                          {order.whatsapp_number ? (
+                            <a
+                              href={`https://wa.me/${waDigits}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-0.5 inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              {order.whatsapp_number}
+                            </a>
+                          ) : (
+                            <span className="text-black/40">—</span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="rounded-full bg-[#F0EEED] px-2.5 py-0.5 text-[11px] font-medium uppercase text-black/75">
+                          {order.payment_method || "—"}
+                        </span>
+                        {order.payment_receipt_data && (
+                          <button
+                            type="button"
+                            onClick={() => setReceiptModalOrder(order)}
+                            className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                          >
+                            <FileText className="h-3 w-3" />
+                            Ver comprobante
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl bg-[#F7F7F7] p-3 text-xs">
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-black/50">
+                            Ítems comprados ({totalUnits} uds.)
+                          </span>
+                          {order.items.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setItemsModalOrder(order)}
+                              className="inline-flex items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-black/80 hover:bg-[#EAEAEA]"
+                            >
+                              <Package className="h-3 w-3" />
+                              Ver detalle
+                            </button>
+                          )}
+                        </div>
+                        {order.items.length === 0 ? (
+                          <p className="text-black/45">Sin ítems registrados.</p>
+                        ) : (
+                          <ul className="space-y-1 text-black/80">
+                            {order.items.map((item) => (
+                              <li key={item.id} className="flex items-center justify-between gap-2">
+                                <span className="truncate">
+                                  <strong className="text-black">{item.quantity}×</strong>{" "}
+                                  {item.product?.name || `Producto #${item.product_id}`}
+                                </span>
+                                <span className="shrink-0 font-medium tabular-nums text-black/65">
+                                  {formatARS(Number(item.unit_price) * item.quantity)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-black/10 pt-2.5 text-sm">
+                        <span className="text-xs font-medium text-black/55">Total</span>
+                        <span className="font-bold tabular-nums text-black">
+                          {formatARS(order.total_amount)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden overflow-x-auto rounded-[20px] border border-black/10 bg-white md:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-black/10 bg-[#F0EEED]/60 text-[11px] font-semibold uppercase tracking-wider text-black/60">
                   <tr>
@@ -468,8 +671,37 @@ export function AdminDashboard() {
                             )}
                           </div>
                         </td>
-                        <td className="px-5 py-3.5 text-xs text-black/60">
-                          {order.items.reduce((sum, i) => sum + i.quantity, 0)} uds.
+                        <td className="px-5 py-3.5 text-xs text-black/75">
+                          {order.items.length === 0 ? (
+                            <span className="text-black/40">0 uds.</span>
+                          ) : (
+                            <div className="space-y-1.5">
+                              <ul className="space-y-0.5">
+                                {order.items.slice(0, 2).map((item) => (
+                                  <li key={item.id} className="max-w-[220px] truncate">
+                                    <span className="font-semibold text-black">
+                                      {item.quantity}×
+                                    </span>{" "}
+                                    {item.product?.name || `Producto #${item.product_id}`}
+                                  </li>
+                                ))}
+                                {order.items.length > 2 && (
+                                  <li className="text-[11px] text-black/50">
+                                    +{order.items.length - 2} producto
+                                    {order.items.length - 2 === 1 ? "" : "s"} más
+                                  </li>
+                                )}
+                              </ul>
+                              <button
+                                type="button"
+                                onClick={() => setItemsModalOrder(order)}
+                                className="inline-flex items-center gap-1 rounded-full border border-black/15 bg-[#F7F7F7] px-2.5 py-0.5 text-[11px] font-semibold text-black/80 transition-colors hover:bg-[#EAEAEA]"
+                              >
+                                <Package className="h-3 w-3" />
+                                Ver detalle ({order.items.reduce((sum, i) => sum + i.quantity, 0)} uds.)
+                              </button>
+                            </div>
+                          )}
                         </td>
                         <td className="px-5 py-3.5 text-right text-xs font-bold tabular-nums text-black">
                           {formatARS(order.total_amount)}
@@ -508,6 +740,7 @@ export function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+          </>
           )
         ) : tab === "coupons" ? (
           <div className="space-y-6">
@@ -740,6 +973,81 @@ export function AdminDashboard() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {itemsModalOrder && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-xl rounded-[24px] bg-white p-6 shadow-xl">
+              <div className="mb-4 flex items-center justify-between gap-4 border-b border-black/10 pb-3">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-black">
+                    Ítems de la Orden #{itemsModalOrder.id}
+                  </h2>
+                  <p className="text-xs text-black/55">
+                    {itemsModalOrder.user?.full_name || `USR-${itemsModalOrder.user_id}`}
+                    {itemsModalOrder.user?.email ? ` · ${itemsModalOrder.user.email}` : ""}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setItemsModalOrder(null)}
+                  className="rounded-full p-2 text-black/50 hover:bg-[#F0F0F0] hover:text-black"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="max-h-[60vh] divide-y divide-black/10 overflow-y-auto rounded-xl border border-black/10 bg-[#F7F7F7]">
+                {itemsModalOrder.items.map((item) => {
+                  const unitPrice = Number(item.unit_price);
+                  const subtotal = Number.isFinite(unitPrice)
+                    ? unitPrice * item.quantity
+                    : 0;
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 bg-white px-4 py-3"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        {item.product?.image_url ? (
+                          <img
+                            src={item.product.image_url}
+                            alt={item.product.name}
+                            className="h-11 w-11 shrink-0 rounded-lg border border-black/10 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-black/10 bg-[#F0EEED] text-black/40">
+                            <Package className="h-4 w-4" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-black">
+                            {item.product?.name || `Producto #${item.product_id}`}
+                          </p>
+                          <p className="text-xs text-black/55">
+                            {item.product?.category ? `${item.product.category} · ` : ""}
+                            {item.quantity} × {formatARS(item.unit_price)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right text-sm font-bold tabular-nums text-black">
+                        {formatARS(subtotal)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-3 text-sm">
+                <span className="text-black/60">
+                  Total ({itemsModalOrder.items.reduce((sum, i) => sum + i.quantity, 0)} uds.)
+                </span>
+                <span className="font-bold tabular-nums text-black">
+                  {formatARS(itemsModalOrder.total_amount)}
+                </span>
+              </div>
             </div>
           </div>
         )}

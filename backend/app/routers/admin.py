@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import text
 from sqlalchemy.orm import Session, joinedload
 
 from app.dependencies import get_db, require_admin
@@ -78,6 +79,10 @@ def admin_delete_product(
 def admin_list_orders(db: Session = Depends(get_db)) -> list[Order]:
     """List all orders across all users."""
     sync_mercadopago_approved_orders(db)
+    existing_ids = [row[0] for row in db.query(Order.id).order_by(Order.id.asc()).all()]
+    if existing_ids != list(range(1, len(existing_ids) + 1)):
+        _resequence_orders(db)
+        db.commit()
     return (
         db.query(Order)
         .options(
@@ -116,19 +121,81 @@ def admin_update_order_status(
     return order
 
 
+def _resequence_orders(db: Session) -> None:
+    """Compact remaining order IDs to 1..N and reset the primary-key sequence."""
+    remaining_ids = [
+        row[0] for row in db.query(Order.id).order_by(Order.id.asc()).all()
+    ]
+
+    for new_id, old_id in enumerate(remaining_ids, start=1):
+        if old_id == new_id:
+            continue
+        db.execute(
+            text(
+                """
+                INSERT INTO orders (
+                    id, user_id, total_amount, whatsapp_number,
+                    payment_method, payment_receipt_filename, payment_receipt_data,
+                    status, created_at
+                )
+                SELECT
+                    :new_id, user_id, total_amount, whatsapp_number,
+                    payment_method, payment_receipt_filename, payment_receipt_data,
+                    status, created_at
+                FROM orders
+                WHERE id = :old_id
+                """
+            ),
+            {"new_id": new_id, "old_id": old_id},
+        )
+        db.execute(
+            text("UPDATE order_items SET order_id = :new_id WHERE order_id = :old_id"),
+            {"new_id": new_id, "old_id": old_id},
+        )
+        db.execute(
+            text("DELETE FROM orders WHERE id = :old_id"),
+            {"old_id": old_id},
+        )
+
+    dialect = db.bind.dialect.name if db.bind is not None else ""
+    max_id = len(remaining_ids)
+    if dialect == "postgresql":
+        if max_id > 0:
+            db.execute(
+                text(
+                    "SELECT setval(pg_get_serial_sequence('orders', 'id'), :max_id, true)"
+                ),
+                {"max_id": max_id},
+            )
+        else:
+            db.execute(
+                text("SELECT setval(pg_get_serial_sequence('orders', 'id'), 1, false)")
+            )
+    elif dialect == "sqlite":
+        try:
+            db.execute(
+                text("UPDATE sqlite_sequence SET seq = :max_id WHERE name = 'orders'"),
+                {"max_id": max_id},
+            )
+        except Exception:
+            pass
+
+
 @router.delete("/orders")
 def admin_delete_all_orders(db: Session = Depends(get_db)) -> dict[str, int]:
     """Delete all orders and order items from the database."""
     deleted_count = db.query(Order).count()
     db.query(OrderItem).delete(synchronize_session=False)
     db.query(Order).delete(synchronize_session=False)
+    db.flush()
+    _resequence_orders(db)
     db.commit()
     return {"deleted_orders": deleted_count}
 
 
 @router.delete("/orders/{order_id}")
 def admin_delete_order(order_id: int, db: Session = Depends(get_db)) -> dict[str, int]:
-    """Delete a single order by ID."""
+    """Delete a single order by ID and resequence remaining orders."""
     order = db.query(Order).filter(Order.id == order_id).first()
     if order is None:
         raise HTTPException(
@@ -136,6 +203,8 @@ def admin_delete_order(order_id: int, db: Session = Depends(get_db)) -> dict[str
             detail="Order not found",
         )
     db.delete(order)
+    db.flush()
+    _resequence_orders(db)
     db.commit()
     return {"deleted_order_id": order_id}
 
