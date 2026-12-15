@@ -12,6 +12,7 @@ import { Account } from "./pages/Account";
 import { Cart } from "./pages/Cart";
 import { Home } from "./pages/Home";
 import { Landing } from "./pages/Landing";
+import { Listing } from "./pages/Listing";
 import { Login } from "./pages/Login";
 import { PcBuilder } from "./pages/PcBuilder";
 import { ProductDetail } from "./pages/ProductDetail";
@@ -25,14 +26,16 @@ function AppShell() {
     <div
       className={
         isEntryScreen
-          ? "min-h-screen bg-black text-[#F4F5F7]"
-          : "min-h-screen bg-white text-black"
+          ? "min-h-screen overflow-x-hidden bg-black text-[#F4F5F7]"
+          : "min-h-screen overflow-x-hidden bg-white text-black"
       }
     >
       {!isEntryScreen && <Navbar />}
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/shop" element={<Home />} />
+        <Route path="/products" element={<Listing />} />
+        <Route path="/catalog" element={<Listing />} />
         <Route path="/arma-tu-pc" element={<PcBuilder />} />
         <Route path="/products/:id" element={<ProductDetail />} />
         <Route path="/login" element={<Login />} />
@@ -50,7 +53,7 @@ function AppShell() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {!isEntryScreen && (
-        <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2.5">
+        <div className="fixed bottom-4 right-3 z-50 flex flex-col items-end gap-2 sm:bottom-5 sm:right-5 sm:gap-2.5">
           <ScrollToTopButton />
           <AiChatWidget />
           <WhatsAppButton />

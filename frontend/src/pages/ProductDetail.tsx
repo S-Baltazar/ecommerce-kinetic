@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag, Star } from "lucide-react";
 import { extractApiError } from "../api/client";
-import { fetchProductById } from "../api/products";
+import { fetchProductById, fetchProducts } from "../api/products";
+import { ProductCarousel } from "../components/ProductCarousel";
 import { useAuth } from "../context/AuthContext";
 import { PENDING_CART_ITEM_KEY, useCart } from "../context/CartContext";
 import type { Product } from "../types";
@@ -16,6 +17,7 @@ export function ProductDetail() {
   const { addItem } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -30,6 +32,11 @@ export function ProductDetail() {
       .then((data) => {
         setProduct(data);
         setQuantity(data.stock > 0 ? 1 : 0);
+        return fetchProducts().then((all) => {
+          const sameCat = all.filter((p) => p.id !== data.id && p.category === data.category);
+          const others = all.filter((p) => p.id !== data.id && p.category !== data.category);
+          setRelatedProducts([...sameCat, ...others].slice(0, 12));
+        });
       })
       .catch((err) => setError(extractApiError(err, "Producto no encontrado")))
       .finally(() => setLoading(false));
@@ -225,6 +232,16 @@ export function ProductDetail() {
             </div>
           </div>
         </div>
+
+        {relatedProducts.length > 0 && (
+          <div className="mt-14 border-t border-black/10 pt-10">
+            <ProductCarousel
+              title="Productos relacionados"
+              subtitle="Más opciones de nuestro catálogo para completar tu setup."
+              products={relatedProducts}
+            />
+          </div>
+        )}
       </main>
     </div>
   );
