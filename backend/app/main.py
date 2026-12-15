@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import admin, auth, cart, chat, orders, payments, pc_test, products
+from app.routers import admin, auth, cart, chat, mcp, orders, payments, pc_test, products
 
 app = FastAPI(
     title="TechGear E-Commerce API",
@@ -32,6 +32,7 @@ app.include_router(cart.router)
 app.include_router(orders.router)
 app.include_router(payments.router)
 app.include_router(chat.router)
+app.include_router(mcp.router)
 app.include_router(admin.router)
 app.include_router(pc_test.router)
 

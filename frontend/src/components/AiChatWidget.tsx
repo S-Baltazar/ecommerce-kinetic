@@ -45,18 +45,57 @@ interface ChatProductRef {
   category: string;
 }
 
+interface ChatSourceRef {
+  manual_id: string;
+  title: string;
+  category: string;
+  section: string;
+  source: string;
+  score: number;
+}
+
+interface ChatQuoteItem {
+  id: number;
+  name: string;
+  category: string;
+  unit_price_formatted: string;
+}
+
+interface ChatQuote {
+  success: boolean;
+  items: ChatQuoteItem[];
+  subtotal_formatted: string;
+  coupon_applied?: string | null;
+  discount_formatted?: string;
+  shipping_formatted: string;
+  transfer_total_formatted: string;
+  installments: number;
+  monthly_installment_formatted: string;
+}
+
+interface AgentTrace {
+  tier: string;
+  provider: string;
+  model: string;
+  tools_used: string[];
+  guardrail: string;
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
   products?: ChatProductRef[];
+  quote?: ChatQuote | null;
+  sources?: ChatSourceRef[];
+  agent_trace?: AgentTrace | null;
 }
 
 const QUICK_PROMPTS = [
+  "Cotizame una PC Gamer hasta $1.500.000",
+  "Detalles técnicos y fuente de la RTX 5060",
   "¿Qué placas de video tienen?",
   "¿Cómo funciona Armá tu PC?",
-  "¿Qué cuotas y pagos aceptan?",
-  "Ver notebooks gamer",
 ];
 
 export function AiChatWidget() {
@@ -86,10 +125,13 @@ export function AiChatWidget() {
     setSending(true);
 
     try {
-      const { data } = await apiClient.post<{ reply: string; products: ChatProductRef[] }>(
-        "/chat",
-        { message: clean }
-      );
+      const { data } = await apiClient.post<{
+        reply: string;
+        products: ChatProductRef[];
+        quote?: ChatQuote | null;
+        sources?: ChatSourceRef[];
+        agent_trace?: AgentTrace | null;
+      }>("/chat", { message: clean });
       setMessages((prev) => [
         ...prev,
         {
@@ -97,6 +139,9 @@ export function AiChatWidget() {
           role: "assistant",
           text: data.reply,
           products: data.products,
+          quote: data.quote,
+          sources: data.sources,
+          agent_trace: data.agent_trace,
         },
       ]);
     } catch {
@@ -160,7 +205,7 @@ export function AiChatWidget() {
                 }`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                     msg.role === "user"
                       ? "bg-black text-white"
                       : "border border-black/10 bg-white text-black/85"
@@ -168,6 +213,66 @@ export function AiChatWidget() {
                 >
                   {msg.text}
                 </div>
+
+                {msg.agent_trace && (
+                  <div className="mt-1 flex flex-wrap items-center gap-1 px-1 text-[9px] text-black/45">
+                    <span className="rounded bg-black/5 px-1.5 py-0.5 font-mono">
+                      {msg.agent_trace.tier === "planner" ? "Planner AI" : "Frontdesk"} · {msg.agent_trace.model}
+                    </span>
+                    {msg.agent_trace.tools_used.length > 0 && (
+                      <span className="rounded bg-cyan-50 px-1.5 py-0.5 font-mono text-cyan-800">
+                        Tools: {msg.agent_trace.tools_used.join(", ")}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {msg.quote && msg.quote.success && (
+                  <div className="mt-2 w-[92%] rounded-xl border border-emerald-500/30 bg-emerald-50/60 p-2.5 text-[11px] text-black">
+                    <div className="mb-1.5 flex items-center justify-between font-bold text-emerald-900">
+                      <span>Cotización KINETIC</span>
+                      <span>{msg.quote.transfer_total_formatted}</span>
+                    </div>
+                    <div className="space-y-1 border-y border-emerald-500/20 py-1.5 text-[10px]">
+                      {msg.quote.items.map((item) => (
+                        <div key={item.id} className="flex justify-between gap-2">
+                          <span className="truncate text-black/80">{item.name}</span>
+                          <span className="shrink-0 font-mono font-semibold">{item.unit_price_formatted}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-1.5 space-y-0.5 text-[10px] text-black/70">
+                      {msg.quote.coupon_applied && (
+                        <div className="flex justify-between text-emerald-700">
+                          <span>Cupón {msg.quote.coupon_applied}</span>
+                          <span>-{msg.quote.discount_formatted}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between">
+                        <span>Envío</span>
+                        <span>{msg.quote.shipping_formatted}</span>
+                      </div>
+                      <div className="flex justify-between font-semibold text-black">
+                        <span>{msg.quote.installments} cuotas sin interés</span>
+                        <span>{msg.quote.monthly_installment_formatted}/mes</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {msg.sources && msg.sources.length > 0 && (
+                  <div className="mt-1.5 flex w-[92%] flex-wrap gap-1">
+                    {msg.sources.map((src) => (
+                      <span
+                        key={`${src.manual_id}-${src.section}`}
+                        className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[9px] font-medium text-indigo-800"
+                        title={src.source}
+                      >
+                        Manual RAG: {src.section}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 {msg.products && msg.products.length > 0 && (
                   <div className="mt-2 w-[90%] space-y-1.5">
