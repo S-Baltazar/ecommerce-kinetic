@@ -18,7 +18,7 @@ def test_google_auth_returns_503_when_unconfigured(
 def test_google_auth_rejects_invalid_token(client: TestClient, monkeypatch) -> None:
     monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "test-client-id.apps.googleusercontent.com")
 
-    def fake_verify(token, request, audience):
+    def fake_verify(token, request, audience, **_kwargs):
         raise ValueError("Invalid token")
 
     monkeypatch.setattr(auth_router.google_id_token, "verify_oauth2_token", fake_verify)
@@ -29,7 +29,7 @@ def test_google_auth_rejects_invalid_token(client: TestClient, monkeypatch) -> N
 def test_google_auth_rejects_unverified_email(client: TestClient, monkeypatch) -> None:
     monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "test-client-id.apps.googleusercontent.com")
 
-    def fake_verify(token, request, audience):
+    def fake_verify(token, request, audience, **_kwargs):
         return {
             "sub": "google-sub-123",
             "email": "unverified@gmail.com",
@@ -47,7 +47,7 @@ def test_google_auth_registers_new_user_and_guards_password_login(
 ) -> None:
     monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "test-client-id.apps.googleusercontent.com")
 
-    def fake_verify(token, request, audience):
+    def fake_verify(token, request, audience, **_kwargs):
         assert audience == "test-client-id.apps.googleusercontent.com"
         return {
             "sub": "google-sub-999",
@@ -99,7 +99,7 @@ def test_google_auth_links_existing_local_account(
 
     monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "test-client-id.apps.googleusercontent.com")
 
-    def fake_verify(token, request, audience):
+    def fake_verify(token, request, audience, **_kwargs):
         return {
             "sub": "google-sub-linked",
             "email": "existing@example.com",
