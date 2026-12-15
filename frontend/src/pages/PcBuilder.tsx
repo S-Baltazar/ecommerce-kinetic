@@ -671,15 +671,15 @@ export function PcBuilder() {
                 <Cpu className="h-3.5 w-3.5" />
                 Configurador Inteligente KINETIC
               </span>
-              <h1 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight sm:text-4xl">
+              <h1 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-tight sm:text-4xl">
                 ARMÁ TU PC A MEDIDA
               </h1>
-              <p className="mt-1 text-sm text-white/70">
+              <p className="mt-1 text-xs text-white/70 sm:text-sm">
                 Validación de compatibilidad en tiempo real por socket, DDR4/DDR5, Watts, slots M.2 y tamaño de radiador.
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopyShareLink}
@@ -877,7 +877,7 @@ export function PcBuilder() {
                       return (
                         <div
                           key={product.id}
-                          className={`flex flex-col justify-between rounded-2xl border p-4 transition-all ${
+                          className={`flex min-w-0 flex-col justify-between rounded-2xl border p-3 transition-all sm:p-4 ${
                             incompatibility
                               ? "border-red-200 bg-red-50/40 opacity-65"
                               : isSelected
@@ -885,8 +885,8 @@ export function PcBuilder() {
                                 : "border-black/10 bg-white hover:border-black/30"
                           }`}
                         >
-                          <div className="flex gap-4">
-                            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-white p-1.5">
+                          <div className="flex gap-3 sm:gap-4">
+                            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-white p-1.5 sm:h-20 sm:w-20">
                               <img
                                 src={product.image_url}
                                 alt={product.name}
@@ -1053,16 +1053,16 @@ export function PcBuilder() {
                 ) : (
                   <div className="mt-6 divide-y divide-black/10 rounded-2xl border border-black/10">
                     {selectedItems.map((item, idx) => (
-                      <div key={`${item.label}-${item.product.id}-${idx}`} className="flex items-center justify-between gap-4 p-4">
-                        <div className="flex items-center gap-3">
-                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-white p-1">
+                      <div key={`${item.label}-${item.product.id}-${idx}`} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-white p-1 sm:h-14 sm:w-14">
                             <img
                               src={item.product.image_url}
                               alt={item.product.name}
                               className="h-full w-full object-contain"
                             />
                           </div>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <p className="text-[11px] font-semibold uppercase tracking-wider text-black/45">
                               {item.label}
                             </p>
@@ -1071,7 +1071,7 @@ export function PcBuilder() {
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center justify-between gap-3 sm:justify-end">
                           <span className="font-mono text-sm font-bold text-black">
                             {formatARS(item.product.price)}
                           </span>
@@ -1090,7 +1090,7 @@ export function PcBuilder() {
                   </div>
                 )}
 
-                <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#F7F7F7] px-5 py-4 text-xs text-black/75">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F7F7F7] px-4 py-3 text-xs text-black/75 sm:px-5 sm:py-4">
                   <span className="inline-flex items-center gap-2 font-medium">
                     <Sparkles className="h-4 w-4 text-black" />
                     Armado profesional y testeo térmico en laboratorio KINETIC
@@ -1123,7 +1123,7 @@ export function PcBuilder() {
           </section>
 
           {/* Columna derecha: Subtotal & Armado en vivo */}
-          <aside className="h-fit rounded-[24px] border border-black/10 bg-white p-6 lg:sticky lg:top-24">
+          <aside className="h-fit min-w-0 rounded-[20px] border border-black/10 bg-white p-4 sm:rounded-[24px] sm:p-6 lg:sticky lg:top-24">
             <div className="flex items-center justify-between border-b border-black/10 pb-4">
               <h2 className="font-display text-lg font-extrabold uppercase text-black">
                 Tu Configuración
