@@ -12,6 +12,13 @@ class Settings(BaseSettings):
     MERCADOPAGO_ACCESS_TOKEN: str = ""
     FRONTEND_URL: str = "http://localhost:5173"
 
+    # Adaption Labs AI (https://adaptionlabs.ai/)
+    ADAPTION_API_KEY: str = ""
+    ADAPTION_BASE_URL: str = "https://api.prod.adaptionlabs.ai/api/v1"
+    ADAPTION_FRONTDESK_MODEL: str = "glm-5.3-flash"
+    ADAPTION_PLANNER_MODEL: str = "qwen3.5-397b"
+    ADAPTION_TIMEOUT_SECONDS: float = 25.0
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

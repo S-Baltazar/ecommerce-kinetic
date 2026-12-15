@@ -1,0 +1,147 @@
+[
+  {
+    "id": "manual-gpu-rtx5060",
+    "title": "Manual Técnico NVIDIA GeForce RTX 5060 8GB GDDR7",
+    "category": "Placas de Video",
+    "source": "NVIDIA Blackwell Reference Manual v1.2",
+    "keywords": ["rtx 5060", "blackwell", "gddr7", "dlss 4", "gpu", "placa de video", "1440p", "fuente", "watts"],
+    "sections": [
+      {
+        "section": "Especificaciones Eléctricas y Fuente Recomendada",
+        "content": "TDP nominal: 145W. Fuente de alimentación mínima recomendada: 550W reales con certificación 80 Plus Bronze o superior. Conector de energía: 1x PCIe 8-pin (o 12V-2x6 según ensamblador). Voltaje de riel +12V recomendado: >= 42A."
+      },
+      {
+        "section": "Arquitectura, Memoria y Salidas de Video",
+        "content": "Arquitectura NVIDIA Blackwell con 8GB GDDR7 (bus 128-bit, ancho de banda superior a 448 GB/s). Soporta DLSS 4 con Multi Frame Generation, Ray Tracing de 4ta generación y codificador NVENC Dual AV1. Interfaz PCIe 5.0 x8 (retrocompatible con PCIe 4.0/3.0). Salidas: 3x DisplayPort 2.1b + 1x HDMI 2.1b."
+      },
+      {
+        "section": "Dimensiones y Refrigeración",
+        "content": "Largo típico Dual-Fan: 240mm a 265mm, ocupa 2 a 2.5 slots. Temperatura máxima operativa (TjMax): 88°C. Compatible con gabinetes ATX y Micro-ATX estándar con espacio libre >= 280mm."
+      }
+    ]
+  },
+  {
+    "id": "manual-gpu-rtx5080",
+    "title": "Manual Técnico NVIDIA GeForce RTX 5080 16GB GDDR7 (Desktop & Mobile)",
+    "category": "Placas de Video",
+    "source": "NVIDIA RTX 50-Series Engineering Guide",
+    "keywords": ["rtx 5080", "16gb", "gddr7", "4k", "rog strix g18", "12vhpwr", "atx 3.1", "dlss 4"],
+    "sections": [
+      {
+        "section": "Consumo y Requisitos de Energía",
+        "content": "En Desktop: TGP de 360W, requiere fuente de 850W 80 Plus Gold ATX 3.0 / ATX 3.1 con cable nativo 12V-2x6 (16-pin). En Notebooks (como ASUS ROG Strix G18): TGP dinámico de hasta 175W con Dynamic Boost y sistema térmico Tri-Fan con metal líquido Conductonaut Extreme."
+      },
+      {
+        "section": "Rendimiento 4K y Creación de Contenido",
+        "content": "16GB GDDR7 (bus 256-bit), ideal para gaming 4K Ultra / 2.5K 240Hz, entrenamiento local de modelos de IA, Blender Cycles y edición 8K. Soporta DLSS 4 Multi Frame Generation y Reflex 2."
+      }
+    ]
+  },
+  {
+    "id": "manual-gpu-rtx4050-3050",
+    "title": "Manual Técnico NVIDIA GeForce RTX 3050 / RTX 4050",
+    "category": "Placas de Video",
+    "source": "NVIDIA GeForce Mobile & Entry Spec Sheet",
+    "keywords": ["rtx 3050", "rtx 4050", "dlss 3", "1080p", "victus", "nitro", "loq", "tuf"],
+    "sections": [
+      {
+        "section": "Comparativa Técnica RTX 3050 vs RTX 4050",
+        "content": "RTX 3050 (6GB/8GB GDDR6): arquitectura Ampere, DLSS 2, TGP laptop 45W-75W, ideal para 1080p Medio/Alto y esports a +100 FPS. RTX 4050 (6GB GDDR6): arquitectura Ada Lovelace, incluye DLSS 3 Frame Generation, TGP laptop 45W-105W, rinde entre 30% y 45% más que la RTX 3050 con menor consumo por frame."
+      }
+    ]
+  },
+  {
+    "id": "manual-cpu-amd-am4-am5",
+    "title": "Manual Técnico Procesadores AMD Ryzen (Socket AM4 y AM5)",
+    "category": "Procesadores",
+    "source": "AMD Socket AM4/AM5 Technical Reference",
+    "keywords": ["ryzen", "am4", "am5", "5600gt", "5700g", "5700x", "7600", "9600x", "4500", "ddr4", "ddr5", "cooler", "tdp"],
+    "sections": [
+      {
+        "section": "Plataforma AM4 (Ryzen 4500, 5600GT, 5700, 5700X)",
+        "content": "Socket AM4 compatible exclusivamente con memoria RAM DDR4 (hasta 3200MHz nativo JEDEC, soporta perfiles XMP/DOCP hasta 3600MHz). TDP base de 65W en toda la línea. Los modelos 4500, 5600GT y 5700 incluyen disipador AMD Wraith Stealth en caja. El Ryzen 7 5700X NO incluye cooler y requiere disipador torre de al menos 120W TDP (4 heatpipes). El 5600GT y 5700G integran gráficos Radeon Vega (no requieren placa de video dedicada para encender)."
+      },
+      {
+        "section": "Plataforma AM5 (Ryzen 5 7600 y Ryzen 5 9600X)",
+        "content": "Socket AM5 (LGA 1718) compatible exclusivamente con memoria RAM DDR5 (recomendado 5600MHz a 6000MHz CL30 Dual Channel) y soporte PCIe 5.0 para GPU y NVMe. Ryzen 5 7600 (Zen 4, 6C/12T, boost 5.1GHz, TDP 65W) incluye cooler Wraith Stealth y gráficos integrados RDNA 2. Ryzen 5 9600X (Zen 5, 6C/12T, boost 5.4GHz, TDP 65W) NO incluye cooler y requiere cooler torre o watercooler de 120mm/240mm."
+      }
+    ]
+  },
+  {
+    "id": "manual-motherboards",
+    "title": "Manual Técnico Motherboards (B550, B650, B850M, B760, H610)",
+    "category": "Motherboards",
+    "source": "Motherboard VRM & Expansion Manual",
+    "keywords": ["motherboard", "placa madre", "b550", "b650", "b850m", "b760", "h610", "m.2", "nvme", "vrm", "wifi", "bios"],
+    "sections": [
+      {
+        "section": "Compatibilidad de Chipsets y Slots M.2",
+        "content": "AM4 (B550): soporta Ryzen 3000/4000/5000, RAM DDR4, PCIe 4.0 en primer slot GPU y primer M.2 NVMe. AM5 (B650 / B850M): soporta Ryzen 7000/8000/9000, RAM DDR5 hasta 192GB, PCIe 5.0 M.2 en B850M, Wi-Fi 6E integrado en versiones WiFi y botón BIOS Flashback para actualizar sin CPU. LGA1700 (H610 / B760): soporta Intel Core 12va/13va/14va gen; H610 suele tener 2 slots RAM y 1 M.2 PCIe 3.0, mientras B760 ofrece 4 slots RAM, mejor VRM con disipador y 2+ slots M.2 PCIe 4.0."
+      }
+    ]
+  },
+  {
+    "id": "manual-notebooks-gaming-work",
+    "title": "Manual Técnico Notebooks (ASUS, HP Victus, Acer Nitro, Lenovo LOQ, ROG Strix)",
+    "category": "Notebooks",
+    "source": "Laptop Service & Upgradeability Manual",
+    "keywords": ["notebook", "laptop", "vivobook", "victus", "nitro", "loq", "tuf", "rog strix", "ram", "ssd", "pantalla", "bateria", "mux"],
+    "sections": [
+      {
+        "section": "Capacidad de Ampliación (RAM y SSD)",
+        "content": "HP Victus 15 / Acer Nitro V 15 / Lenovo LOQ 15IAX9 / ASUS TUF F16-A16: poseen 2 slots SO-DIMM DDR5 (hasta 32GB/64GB según CPU; los modelos de 8GB vienen con 1 módulo libre para Dual Channel) y 2 slots M.2 NVMe PCIe 4.0 (excepto Nitro Lite 16 que trae 1 slot M.2 principal). ASUS Vivobook 15 (Ryzen 9 7940HS): 16GB DDR5, 1x M.2 NVMe PCIe 4.0, ideal para programación por sus 8 núcleos/16 hilos Zen 4 y peso liviano (~1.7 kg)."
+      },
+      {
+        "section": "Pantallas, Refrigeración y Certificaciones",
+        "content": "ASUS TUF Gaming F16/A16: certificación militar MIL-STD-810H contra vibración y temperatura; A16 incluye panel 2.5K QHD 165Hz 100% sRGB con MUX Switch. Lenovo LOQ 15IAX9: chasis térmico Hyperchamber con salida trasera. ASUS ROG Strix G18: panel Nebula Mini LED 2.5K 240Hz (>1000 nits HDR), refrigeración Tri-Fan con metal líquido y batería de 90Wh."
+      }
+    ]
+  },
+  {
+    "id": "manual-storage-ram",
+    "title": "Manual Técnico Almacenamiento NVMe y Memorias RAM DDR4/DDR5",
+    "category": "Almacenamiento",
+    "source": "Memory & NVMe Engineering Spec",
+    "keywords": ["ssd", "nvme", "m.2", "pcie 4.0", "ram", "ddr4", "ddr5", "dual channel", "tbw", "velocidades"],
+    "sections": [
+      {
+        "section": "Velocidades PCIe y Dual Channel",
+        "content": "SSD NVMe PCIe 3.0 alcanza ~3.500 MB/s lectura; PCIe 4.0 alcanza 5.000 a 7.400 MB/s (recomendado para gaming con DirectStorage y edición 4K). Para memoria RAM, habilitar Dual Channel (2 módulos idénticos) incrementa el ancho de banda en 20%-35%, crítico en procesadores con gráficos integrados como Ryzen 5 5600GT y Ryzen 7 5700G."
+      }
+    ]
+  },
+  {
+    "id": "manual-psu-cooling-cases",
+    "title": "Manual Técnico Fuentes de Poder, Gabinetes y Cooling",
+    "category": "Fuentes",
+    "source": "Power & Thermal Design Guide",
+    "keywords": ["fuente", "psu", "80 plus", "watts", "gabinete", "cooler", "water cooler", "radiador", "flujo de aire", "y40"],
+    "sections": [
+      {
+        "section": "Cálculo de Potencia y Certificación 80 Plus",
+        "content": "Regla de dimensionamiento: sumar TDP de CPU + GPU + 100W para mother/RAM/SSD/fans y multiplicar por 1.25 para mantener la fuente en su curva óptima de eficiencia (50%-70% de carga). Ejemplos: PC con iGPU (5600GT/5700G) -> 450W-500W; Ryzen 5 + RTX 5060 -> 550W-650W 80 Plus Bronze/Gold; Ryzen 7/9 + RTX 5080 -> 850W 80 Plus Gold ATX 3.1."
+      },
+      {
+        "section": "Clearance de Gabinetes y Radiadores",
+        "content": "Gabinetes panorámicos de vidrio templado (como Y40 Cherry) soportan radiadores de 240mm/360mm en la parte superior/lateral y GPUs de hasta 380mm. Verificar siempre la altura máxima de cooler torre (generalmente 155mm-165mm)."
+      }
+    ]
+  },
+  {
+    "id": "manual-chairs-peripherals",
+    "title": "Manual Técnico Sillas Gamer y Periféricos",
+    "category": "Sillas Gamer",
+    "source": "Ergonomics & Peripherals Spec Sheet",
+    "keywords": ["silla", "corsair", "tc100", "t3 rush", "cooler master", "caliber", "2d", "4d", "piston", "teclado", "mouse", "auricular", "monitor"],
+    "sections": [
+      {
+        "section": "Especificaciones Ergonómicas de Sillas",
+        "content": "Corsair TC100 Relaxed / T3 Rush: tapizado en tela transpirable (ideal para climas cálidos), pistón clase 4 certificado hasta 120 kg; TC100 tiene apoyabrazos 2D y asiento ancho, mientras T3 Rush suma apoyabrazos 4D y reclinación 160°. Cooler Master Caliber R3 / X2: estructura de acero reforzada y pistón clase 4 hasta 150 kg; Caliber X2 incorpora base de aluminio, espuma viscoelástica lumbar y apoyabrazos 4D."
+      },
+      {
+        "section": "Periféricos y Monitores",
+        "content": "Teclados mecánicos: switches Red (lineales silenciosos para gaming), Brown (táctiles versátiles) y Blue (clicky). Monitores gaming: 144Hz-240Hz con panel IPS (mejores colores y ángulos) o Fast VA, tiempo de respuesta 1ms GtG/MPRT y compatibilidad FreeSync / G-Sync Compatible por DisplayPort."
+      }
+    ]
+  }
+]
