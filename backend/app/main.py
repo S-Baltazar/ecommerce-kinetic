@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import settings
 from app.routers import admin, auth, cart, chat, orders, payments, pc_test, products
 
 app = FastAPI(
@@ -9,9 +10,17 @@ app = FastAPI(
     description="Full Stack E-Commerce REST API built with FastAPI & PostgreSQL",
 )
 
+allowed_origins = list(
+    {
+        "http://localhost:5173",
+        settings.FRONTEND_URL.rstrip("/"),
+    }
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

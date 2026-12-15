@@ -1,10 +1,17 @@
 import axios from "axios";
+import { demoAdapter } from "./demoAdapter";
 
 export const TOKEN_STORAGE_KEY = "kinetic_access_token";
+export const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
+
+const resolvedBaseUrl =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? "/api" : "http://localhost:8000");
 
 export const apiClient = axios.create({
-  baseURL: "http://localhost:8000",
-  withCredentials: true,
+  baseURL: resolvedBaseUrl,
+  withCredentials: !IS_DEMO_MODE,
+  adapter: IS_DEMO_MODE ? demoAdapter : undefined,
   headers: {
     "Content-Type": "application/json",
   },
