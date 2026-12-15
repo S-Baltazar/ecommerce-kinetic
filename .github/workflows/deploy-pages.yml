@@ -37,6 +37,7 @@ jobs:
         working-directory: frontend
         env:
           VITE_BASE_PATH: /ecommerce-kinetic/
+          VITE_DEMO_MODE: "true"
         run: |
           npm run build
           cp dist/index.html dist/404.html
