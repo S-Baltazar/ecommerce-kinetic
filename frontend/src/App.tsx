@@ -21,6 +21,7 @@ import { Register } from "./pages/Register";
 function AppShell() {
   const location = useLocation();
   const isEntryScreen = location.pathname === "/";
+  const isPcBuilder = location.pathname.startsWith("/arma-tu-pc");
 
   return (
     <div
@@ -53,7 +54,11 @@ function AppShell() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {!isEntryScreen && (
-        <div className="fixed bottom-4 right-3 z-50 flex flex-col items-end gap-2 sm:bottom-5 sm:right-5 sm:gap-2.5">
+        <div
+          className={`fixed right-3 z-50 flex flex-col items-end gap-2 sm:right-5 sm:gap-2.5 ${
+            isPcBuilder ? "bottom-20 lg:bottom-5" : "bottom-4 sm:bottom-5"
+          }`}
+        >
           <ScrollToTopButton />
           <AiChatWidget />
           <WhatsAppButton />
