@@ -305,7 +305,7 @@ export function Account() {
           })}
         </aside>
 
-        <section className="rounded-2xl border border-black/10 bg-white p-6">
+        <section className="min-w-0 rounded-2xl border border-black/10 bg-white p-4 sm:p-6">
           {activeTab === "orders" && (
             <div>
               <h2 className="font-display text-xl font-bold text-black">Mis pedidos</h2>
@@ -689,14 +689,14 @@ export function Account() {
                     </div>
                     <div>
                       <p className="text-xs text-black/50">Correo electrónico</p>
-                      <p className="text-sm font-semibold text-black">{user?.email}</p>
+                      <p className="break-all text-sm font-semibold text-black">{user?.email}</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="divide-y divide-black/10 rounded-xl border border-black/10">
-                  <label className="flex cursor-pointer items-center justify-between p-4">
-                    <div>
+                  <label className="flex cursor-pointer items-center justify-between gap-3 p-4">
+                    <div className="min-w-0">
                       <p className="text-sm font-semibold text-black">
                         Actualizaciones de pedidos
                       </p>
@@ -708,12 +708,12 @@ export function Account() {
                       type="checkbox"
                       checked={prefs.orderUpdates}
                       onChange={() => handleTogglePref("orderUpdates")}
-                      className="h-4 w-4 accent-black"
+                      className="h-4 w-4 shrink-0 accent-black"
                     />
                   </label>
 
-                  <label className="flex cursor-pointer items-center justify-between p-4">
-                    <div>
+                  <label className="flex cursor-pointer items-center justify-between gap-3 p-4">
+                    <div className="min-w-0">
                       <p className="text-sm font-semibold text-black">
                         Novedades y lanzamientos
                       </p>
@@ -725,7 +725,7 @@ export function Account() {
                       type="checkbox"
                       checked={prefs.promotions}
                       onChange={() => handleTogglePref("promotions")}
-                      className="h-4 w-4 accent-black"
+                      className="h-4 w-4 shrink-0 accent-black"
                     />
                   </label>
                 </div>

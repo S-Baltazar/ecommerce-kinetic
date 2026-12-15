@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ExternalLink,
@@ -9,6 +9,7 @@ import {
   Plus,
   Power,
   Receipt,
+  Search,
   Settings,
   Tag,
   Trash2,
@@ -67,6 +68,7 @@ export function AdminDashboard() {
   const setTab = (next: AdminTab) => setSearchParams({ tab: next });
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [productSearch, setProductSearch] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
   const [coupons, setCoupons] = useState<StoreCoupon[]>(() => getStoreCoupons());
   const [newCouponCode, setNewCouponCode] = useState("");
@@ -84,6 +86,17 @@ export function AdminDashboard() {
   const [deletingOrders, setDeletingOrders] = useState(false);
   const [receiptModalOrder, setReceiptModalOrder] = useState<Order | null>(null);
   const [itemsModalOrder, setItemsModalOrder] = useState<Order | null>(null);
+
+  const filteredProducts = useMemo(() => {
+    const q = productSearch.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        String(p.id).includes(q)
+    );
+  }, [products, productSearch]);
 
   const loadAll = async () => {
     setLoading(true);
@@ -336,8 +349,24 @@ export function AdminDashboard() {
           </div>
         ) : tab === "products" ? (
           <>
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40" />
+                <input
+                  type="search"
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(e.target.value)}
+                  placeholder="Buscar producto por nombre, categoría o ID..."
+                  className="w-full rounded-full border border-black/15 bg-white py-2.5 pl-10 pr-4 text-sm text-black outline-none transition-colors focus:border-black"
+                />
+              </div>
+              <span className="text-xs font-medium text-black/55">
+                {filteredProducts.length} de {products.length} productos
+              </span>
+            </div>
+
             <div className="space-y-3 md:hidden">
-              {products.map((product) => (
+              {filteredProducts.map((product) => (
                 <div
                   key={product.id}
                   className="rounded-[20px] border border-black/10 bg-white p-4"
@@ -409,7 +438,7 @@ export function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/10">
-                  {products.map((product) => (
+                  {filteredProducts.map((product) => (
                     <tr key={product.id} className="transition-colors hover:bg-[#F0EEED]/30">
                       <td className="px-5 py-3.5 text-xs text-black/50">
                         #{product.id}
@@ -860,7 +889,7 @@ export function AdminDashboard() {
 
         {modalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-lg rounded-[20px] border border-black/10 bg-white p-6 shadow-2xl">
+            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[20px] border border-black/10 bg-white p-5 shadow-2xl sm:p-6">
               <div className="flex items-center justify-between border-b border-black/10 pb-4">
                 <h2 className="font-display text-lg font-bold uppercase tracking-tight text-black">
                   {editingId === null ? "Nuevo Producto" : `Editar Producto #${editingId}`}
