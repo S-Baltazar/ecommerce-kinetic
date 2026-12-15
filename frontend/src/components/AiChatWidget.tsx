@@ -127,7 +127,7 @@ export function AiChatWidget() {
         <div
           role="dialog"
           aria-label="Chat con Kiny"
-          className="mb-3 flex h-[450px] w-[335px] flex-col overflow-hidden rounded-2xl border border-black/15 bg-white text-black shadow-2xl sm:w-[380px]"
+          className="mb-3 flex h-[70vh] max-h-[450px] w-[calc(100vw-1.5rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border border-black/15 bg-white text-black shadow-2xl sm:w-[380px]"
         >
           <div className="flex items-center justify-between bg-black px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">

@@ -386,7 +386,7 @@ export function Cart() {
                 Elegí cómo querés abonar tu pedido.
               </p>
 
-              <div className="mt-4 grid grid-cols-3 gap-2">
+              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("mercadopago")}
@@ -433,7 +433,7 @@ export function Cart() {
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-black/55">
                     Plan de cuotas
                   </label>
-                  <div className="mt-2 grid grid-cols-5 gap-1.5">
+                  <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
                     {INSTALLMENT_OPTIONS.map((q) => (
                       <button
                         key={q}

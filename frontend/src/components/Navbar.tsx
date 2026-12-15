@@ -96,12 +96,19 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1.5 sm:gap-5">
+          <nav className="flex items-center gap-1 sm:gap-4">
             <Link
               to="/shop"
-              className="rounded-full px-2.5 py-1.5 text-xs font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black sm:px-3 sm:text-sm"
+              className="rounded-full px-2 py-1.5 text-xs font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black sm:px-3 sm:text-sm"
             >
-              Tienda
+              Inicio
+            </Link>
+
+            <Link
+              to="/products"
+              className="rounded-full px-2 py-1.5 text-xs font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black sm:px-3 sm:text-sm"
+            >
+              Productos
             </Link>
 
             <Link
