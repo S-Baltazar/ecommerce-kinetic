@@ -16,6 +16,7 @@ import { extractApiError } from "../api/client";
 import HalftoneReveal from "../components/HalftoneReveal";
 import { NeoTokyoGrid } from "../components/NeoTokyoGrid";
 import { ProductCard } from "../components/ProductCard";
+import { ProductCarousel } from "../components/ProductCarousel";
 import type { Product } from "../types";
 
 const CATEGORIES = [
@@ -355,10 +356,10 @@ export function Home() {
     <div className="bg-white text-black">
       {/* SHOP.CO Editorial Hero */}
       <section className="overflow-x-clip bg-[#F2F0F1]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8">
           <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.15fr] lg:items-start lg:gap-10">
             <div className="max-w-3xl">
-              <h1 className="font-display text-4xl font-extrabold uppercase leading-[1.05] tracking-tight text-black sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-3xl font-extrabold uppercase leading-[1.05] tracking-tight text-black sm:text-5xl lg:text-6xl">
                 HARDWARE QUE IMPULSA TU SETUP
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-black/60 sm:text-lg">
@@ -375,29 +376,29 @@ export function Home() {
                 </a>
               </div>
 
-              <div className="mt-12 grid grid-cols-3 gap-4 border-t border-black/10 pt-8 sm:max-w-xl sm:gap-8">
-                <div className="border-r border-black/10 pr-4">
-                  <p className="font-display text-2xl font-extrabold text-black sm:text-3xl">
+              <div className="mt-8 grid grid-cols-3 gap-2 border-t border-black/10 pt-6 sm:mt-12 sm:max-w-xl sm:gap-8 sm:pt-8">
+                <div className="border-r border-black/10 pr-2 sm:pr-4">
+                  <p className="font-display text-xl font-extrabold text-black sm:text-3xl">
                     38+
                   </p>
-                  <p className="mt-1 text-xs text-black/60 sm:text-sm">Productos Pro</p>
+                  <p className="mt-1 text-[11px] text-black/60 sm:text-sm">Productos Pro</p>
                 </div>
-                <div className="border-r border-black/10 pr-4">
-                  <p className="font-display text-2xl font-extrabold text-black sm:text-3xl">
+                <div className="border-r border-black/10 pr-2 sm:pr-4">
+                  <p className="font-display text-xl font-extrabold text-black sm:text-3xl">
                     24h
                   </p>
-                  <p className="mt-1 text-xs text-black/60 sm:text-sm">Despacho Express</p>
+                  <p className="mt-1 text-[11px] text-black/60 sm:text-sm">Despacho Express</p>
                 </div>
                 <div>
-                  <p className="font-display text-2xl font-extrabold text-black sm:text-3xl">
+                  <p className="font-display text-xl font-extrabold text-black sm:text-3xl">
                     12x
                   </p>
-                  <p className="mt-1 text-xs text-black/60 sm:text-sm">Cuotas y Garantía</p>
+                  <p className="mt-1 text-[11px] text-black/60 sm:text-sm">Cuotas y Garantía</p>
                 </div>
               </div>
             </div>
 
-            <div className="relative h-[340px] w-full sm:h-[420px] lg:h-[440px] lg:translate-x-12 lg:-translate-y-14">
+            <div className="relative h-[240px] w-full sm:h-[380px] lg:h-[440px] lg:translate-x-12 lg:-translate-y-14">
               <HalftoneReveal
                 src="/images/keyboard-hero.png"
                 fit="contain"
@@ -533,6 +534,17 @@ export function Home() {
           ))}
         </div>
       </section>
+
+      {/* Carousel de Productos Destacados */}
+      {products.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+          <ProductCarousel
+            title="Productos Destacados"
+            subtitle="Deslizá horizontalmente o usá las flechas para explorar el catálogo."
+            products={products.slice(0, 14)}
+          />
+        </section>
+      )}
 
       {/* Banners Destacados · Hardware Core (2 Anchos) */}
       <section id="promo-banners" className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
