@@ -23,6 +23,8 @@ class CheckoutPaymentRequest(BaseModel):
     card_last4: str | None = Field(default=None, max_length=4)
     card_brand: str | None = Field(default=None, max_length=32)
     transfer_receipt_filename: str | None = Field(default=None, max_length=255)
+    transfer_receipt_data: str | None = Field(default=None, max_length=8_000_000)
+    transfer_receipt_filename: str | None = Field(default=None, max_length=255)
     transfer_receipt_data: str | None = Field(default=None, max_length=6_000_000)
 
 
@@ -112,10 +114,15 @@ def process_checkout_payment(
     # Transfer keeps the special transfer price; card/Mercado Pago uses list price (+12%) for installments
     if payload.payment_method == "transfer":
         order.status = OrderStatus.PENDING
-        if payload.transfer_receipt_filename:
-            order.payment_receipt_filename = payload.transfer_receipt_filename
         if payload.transfer_receipt_data:
+            allowed_prefixes = ("data:image/", "data:application/pdf")
+            if not payload.transfer_receipt_data.startswith(allowed_prefixes):
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="El comprobante debe ser una imagen (PNG/JPG/WEBP) o PDF válido.",
+                )
             order.payment_receipt_data = payload.transfer_receipt_data
+            order.payment_receipt_filename = (payload.transfer_receipt_filename or "comprobante").strip()
         db.commit()
         return CheckoutPaymentResponse(
             mode="transfer",
