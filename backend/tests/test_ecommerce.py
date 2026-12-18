@@ -295,3 +295,75 @@ def test_transfer_receipt_whatsapp_and_admin_delete_all_orders(
 
     assert client.get("/admin/orders", headers=admin_headers).json() == []
     assert client.get("/orders/me", headers=user_headers).json() == []
+
+
+def test_admin_delete_order_resequences_ids(
+    client: TestClient, admin_user: User
+) -> None:
+    admin_headers = _auth_headers(client, admin_user.email, "Admin1234!")
+    reg = client.post(
+        "/auth/register",
+        json={
+            "email": "seq@example.com",
+            "password": "User1234!",
+            "full_name": "Seq Tester",
+        },
+    )
+    assert reg.status_code == 201
+    user_headers = _auth_headers(client, "seq@example.com", "User1234!")
+
+    product_resp = client.post(
+        "/admin/products",
+        headers=admin_headers,
+        json={
+            "name": "Mouse Pad XL",
+            "description": "Desk mat",
+            "price": "25000.00",
+            "stock": 10,
+            "category": "Perifericos",
+            "image_url": "",
+        },
+    )
+    assert product_resp.status_code == 201
+    product_id = product_resp.json()["id"]
+
+    created_ids = []
+    for _ in range(3):
+        assert (
+            client.post(
+                "/cart/items",
+                headers=user_headers,
+                json={"product_id": product_id, "quantity": 1},
+            ).status_code
+            == 200
+        )
+        order_resp = client.post("/orders", headers=user_headers)
+        assert order_resp.status_code == 201
+        created_ids.append(order_resp.json()["id"])
+
+    assert created_ids == [1, 2, 3]
+
+    # Delete order #1 -> remaining orders become #1 and #2
+    assert client.delete("/admin/orders/1", headers=admin_headers).status_code == 200
+    remaining = client.get("/admin/orders", headers=admin_headers).json()
+    assert sorted(o["id"] for o in remaining) == [1, 2]
+    assert all(len(o["items"]) == 1 for o in remaining)
+
+    # Delete order #1 again -> single remaining order becomes #1
+    assert client.delete("/admin/orders/1", headers=admin_headers).status_code == 200
+    remaining = client.get("/admin/orders", headers=admin_headers).json()
+    assert [o["id"] for o in remaining] == [1]
+    assert len(remaining[0]["items"]) == 1
+
+    # Creating a new order continues at #2
+    assert (
+        client.post(
+            "/cart/items",
+            headers=user_headers,
+            json={"product_id": product_id, "quantity": 1},
+        ).status_code
+        == 200
+    )
+    new_order = client.post("/orders", headers=user_headers)
+    assert new_order.status_code == 201
+    assert new_order.json()["id"] == 2
